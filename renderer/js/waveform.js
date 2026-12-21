@@ -477,8 +477,8 @@ Click: play from here · Right-click: rename / delete`; }
   computeLevels() {
     const p = this.peaks;
     if (!p || p.done < p.nb) return;
-    const ch = [];
-    for (let c = 0; c < p.ch; c++) {
+    const ch = p.levels ? p.levels.slice() : []; // a saved waveform brings its exact levels
+    for (let c = ch.length; c < p.ch; c++) {
       const d = p.data[c];
       if (!d) { ch.push({ peak: 0, rms: 0 }); continue; }
       let pk = 0, sq = 0;

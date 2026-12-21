@@ -37,6 +37,12 @@
     const tone = S.items.find(it => /Tone 1k/.test(it.rec.rel));
     const kept = tone && await window.api.getLoudness(tone.path, tone.rec.size, tone.rec.mtime);
     check('Loudness is remembered', kept && Math.abs(kept[0] + 23) < 0.15, kept ? `${kept[0]} LUFS` : 'not stored');
+    // Waveforms saved in the first run come back from disk, with the same levels.
+    const five = S.items.find(it => /Explosion Big 5\.1/.test(it.rec.rel));
+    S.view = [five];
+    await sf.selectIndex(0, { play: false });
+    const fl = sf.wave.levels && sf.wave.levels.ch.map(c => +c.peak.toFixed(3));
+    check('A saved waveform is used after a restart', !!(sf.wave.peaks && sf.wave.peaks.levels) && [0.8, 0.8, 0.5, 0.1, 0.4, 0.4].every((p, c) => Math.abs(fl[c] - p) < 0.01), fl ? fl.join(' / ') : 'no levels');
     const pack = S.items.find(it => /Pack Hit\.wav$/.test(it.rec.rel));
     const bg = pack && await window.api.getLoudness(pack.path, pack.rec.size, pack.rec.mtime);
     check('Spectrogram level range is remembered', sf.prefs.specRange === 95 && sf.wave.specRange === 95 && document.querySelector('#spec-range-in').value === '95', `${sf.prefs.specRange} dB`);
@@ -96,6 +102,21 @@
     const lv = got ? sf.wave.levels.ch.map(c => +c.peak.toFixed(4)) : [];
     const ok = got && f.expect.peaks.every((p, c) => near(lv[c], p, 0.01));
     check(`Peak levels: ${f.rel}`, ok, got ? `expected ${f.expect.peaks.join(' / ')}, got ${lv.join(' / ')}` : 'no levels');
+  }
+
+  // The next sound is prepared ahead (not Epidemic ones), and joining a waveform being prepared works.
+  {
+    const a = S.items.find(it => /Tone 1k/.test(it.rec.rel)), b = S.items.find(it => it.rec.rel === 'Long Room Tone.wav');
+    const view = S.view;
+    S.view = [a, b]; S.step = 1;
+    check('The next sound’s waveform is prepared', await sf.preloadNext(a) === true);
+    const es = await window.api.preloadPeaks({ lib: b.lib.id, rel: 'ES_Some Track - Someone.wav', path: b.path, ch: 1, weights: [1] });
+    check('Epidemic sounds are never prepared ahead', es === false);
+    S.current = null;
+    sf.preloadNext(a);
+    await sf.selectIndex(1, { play: false });
+    check('Clicking a sound while it’s prepared shows it', S.current === b && !!sf.wave.levels && near(sf.wave.levels.ch[0].peak, 0.1, 0.01));
+    S.view = view;
   }
 
   // Piece-by-piece decoding must match decoding the whole file, across every seam.

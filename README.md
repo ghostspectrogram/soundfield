@@ -40,6 +40,7 @@ The app icon lives in `build/icon.ico` / `build/icon.png`. It's drawn by `tools/
 | `main.js`, `preload.js` | Electron main process (libraries, scanning, IPC, drag-out, recycle) and the bridge the UI talks through |
 | `lib/probe.js` | Header-only probing of WAV/BWF/RF64, AIFF/AIFC, FLAC, MP3, OGG/Opus and M4A: channels, mask, iXML track names, BWF description |
 | `lib/scan-worker.js`, `lib/peaks-worker.mjs`, `lib/analyze-worker.mjs`, `lib/dupes-worker.js` | Background workers: library scan, waveform peaks, listening-based categorising, duplicate detection |
+| `lib/wavecache.js` | Saved waveforms of big files (`waves\` in the data folder: about 100 KB each, 64 MB at most, least recently used go first) |
 | `lib/region.js`, `lib/zip.js`, `lib/store.js` | Selection-to-WAV export (keeps channel mask + metadata), zip counting / extraction, JSON persistence |
 | `shared/pcm.mjs` | PCM decoding (8/16/24/32-bit int, 32/64-bit float, LE/BE) and incremental min/max/RMS peak building |
 | `shared/loudness.mjs` | BS.1770 loudness meter: K-weighting, gated integrated LUFS, true peak |

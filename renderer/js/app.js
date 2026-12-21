@@ -104,7 +104,40 @@ function layoutFor(it) {
   return l;
 }
 
-function makeItem(lib, rec) {
+// The category each sound's name gives, for a whole library. Working that out takes most of a start,
+// so it's remembered as one letter per sound (its place in TYPES, or CAT_NONE), with a checksum of
+// the names it was made from. Anything that no longer matches is worked out again.
+const CAT_NONE = 'A'.charCodeAt(0), catLetter = t => String.fromCharCode(CAT_NONE + 1 + TYPES.indexOf(t));
+let savedCats = {};
+function namesHash(recs) {
+  let h = 2166136261;
+  for (const r of recs) {
+    for (const s of [r.rel, r.desc]) if (s) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (r.zip ? 1 : 2), 16777619);
+  }
+  return `${recs.length}-${(h >>> 0).toString(36)}`;
+}
+function categoriesFor(lib, recs) {
+  const h = namesHash(recs), saved = savedCats[lib.id];
+  if (saved && saved.h === h && saved.s.length === recs.length) return recs.map((r, i) => TYPES[saved.s.charCodeAt(i) - CAT_NONE - 1] || null);
+  // After a change in a folder, only new names need working out.
+  const before = new Map();
+  for (const it of S.items) if (it.lib.id === lib.id && !it.zip) before.set(it.rec.rel + '\n' + (it.rec.desc || ''), it.metaType);
+  const cats = recs.map(r => {
+    if (r.zip) return null;
+    const b = before.get(r.rel + '\n' + (r.desc || ''));
+    return b !== undefined ? b : metaCategory(r.rel, r.desc);
+  });
+  savedCats[lib.id] = { h, s: cats.map(catLetter).join('') };
+  api.saveCategories(lib.id, savedCats[lib.id]);
+  return cats;
+}
+function makeItems(lib, recs) {
+  const cats = categoriesFor(lib, recs);
+  return recs.map((r, i) => makeItem(lib, r, cats[i]));
+}
+
+function makeItem(lib, rec, metaType) {
   const sep = S.sep;
   const base = lib.path.endsWith(sep) ? lib.path : lib.path + sep;
   const slash = rec.rel.lastIndexOf('/');
@@ -117,6 +150,7 @@ function makeItem(lib, rec) {
     ext: dot > 0 ? file.slice(dot + 1).toLowerCase() : '',
     folder: slash >= 0 ? rec.rel.slice(0, slash) : '',
     zip: !!rec.zip,
+    metaType, // from the name / metadata
   };
   assignLayout(it);
   return it;
@@ -134,7 +168,6 @@ function assignLayout(it) {
   }
   const r = it.rec;
   it.hay0 = `${r.rel} ${r.desc || ''} ${r.tn ? r.tn.join(' ') : ''} ${it.fmtLabel} ${it.lib.name}`.toLowerCase();
-  it.metaType = it.zip ? null : metaCategory(r.rel, r.desc);
   assignType(it);
 }
 
@@ -208,9 +241,7 @@ function refreshTypeCounts() {
 }
 
 function rebuildItems() {
-  const out = [];
-  for (const lib of S.libs) for (const rec of S.recs[lib.id] || []) out.push(makeItem(lib, rec));
-  S.items = out;
+  S.items = S.libs.flatMap(lib => makeItems(lib, S.recs[lib.id] || []));
   searcher.vocabChanged();
   for (const lib of S.libs) S.trees.set(lib.id, buildTree(S.recs[lib.id] || []));
 }
@@ -529,6 +560,7 @@ function fmtBytes(n) {
 // ------------------------------------------------------------------ selection / loading
 async function selectIndex(i, { play = prefs.autoplay, scroll = true } = {}) {
   if (i < 0 || i >= S.view.length) return;
+  S.step = i < list.selected ? -1 : 1; // which way you're going through the list
   list.select(i, scroll);
   const it = S.view[i];
   if (it.isFolder) return; // folders are opened with double-click / Enter
@@ -617,7 +649,7 @@ async function loadItem(it, { play = false } = {}) {
 
   // The waveform pass also measures loudness, except for very long files (they get an estimate).
   const secs = source.frames / source.sr;
-  const loud = secs <= 1200 ? { sr: source.sr, weights: loudnessWeights(layout, source.ch) } : null;
+  const loud = !known && secs <= 1200 ? { sr: source.sr, weights: loudnessWeights(layout, source.ch) } : null;
   const job = ++S.peakJob;
   const peaks = await source.peaks(job, p => { if (token === S.token) wave.setPeaks(p); }, { loud }).catch(() => null);
   if (token === S.token && peaks) {
@@ -628,7 +660,15 @@ async function loadItem(it, { play = false } = {}) {
     }
     wave.setPeaks(peaks);
     renderMeta();
+    setTimeout(() => { if (token === S.token) preloadNext(it); }, 200);
   }
+}
+
+// Gets the waveform of the next sound in the list ready (see preloadPeaks in main.js).
+function preloadNext(it) {
+  const i = S.view.indexOf(it), n = i >= 0 && S.view[i + S.step];
+  if (!n || n.isFolder || n.isMissing || n.zip || !n.layout || n.rec.codec === 'decode') return;
+  return api.preloadPeaks({ lib: n.lib.id, rel: n.rec.rel, path: n.path, ch: n.rec.ch, weights: loudnessWeights(n.layout, n.rec.ch) });
 }
 
 // ------------------------------------------------------------------ spectrogram
@@ -1700,7 +1740,7 @@ function setColWidth(c, w, save = true) {
 let searchTimer = 0;
 $('#search').addEventListener('input', e => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { S.query = e.target.value.trim(); applyFilters(); }, 70);
+  searchTimer = setTimeout(() => { S.query = e.target.value.trim(); applyFilters(); }, 15);
 });
 // "Sound Type" multi-select dropdown (Mono / Stereo / Surround / …).
 (() => {
@@ -2068,7 +2108,7 @@ api.on('lib:updated', ({ lib, records }) => {
   S.recs[lib.id] = records;
   S.trees.set(lib.id, buildTree(records));
   const curPath = S.current && S.current.path;
-  S.items = S.items.filter(it => it.lib !== l).concat(records.map(r => makeItem(l, r)));
+  S.items = S.items.filter(it => it.lib !== l).concat(makeItems(l, records));
   if (curPath) {
     const again = S.items.find(it => it.path === curPath);
     if (again) S.current = again;
@@ -3414,7 +3454,9 @@ async function boot() {
 
   const st = await api.getState();
   S.libs = st.libs;
-  S.recs = st.records;
+  S.recs = {};
+  for (const [id, text] of Object.entries(st.records)) { try { S.recs[id] = JSON.parse(text); } catch { S.recs[id] = []; } delete st.records[id]; }
+  savedCats = st.categories.libs;
   S.sep = st.sep;
   S.favorites = new Set(st.favorites);
   if (st.mine && st.mine.sounds && Array.isArray(st.mine.recent)) S.mine = st.mine;
@@ -3449,7 +3491,7 @@ async function boot() {
   setSpecView(!!prefs.specView);
   window.__sf = { S, engine, wave, selectIndex, applyFilters, setDupExcluded, prefs, savePrefs, openFolder, goUp, folderChain, excludingFolder, extraCopies,
     addToProject, removeFromProject, relinkProject, openProject, projectById, exportProject, renderProjects, saveProjects, setMode, onlineUI, loadOnline,
-    findDupes, showAbout, settingsUI, applySetting, setMatch, setVarispeed, setSpecView, setSpecRange,
+    preloadNext, findDupes, showAbout, settingsUI, applySetting, setMatch, setVarispeed, setSpecView, setSpecRange,
     setRating, ratingOf, addMarker, findSimilar, uploadToTeam, setFolderHidden, relinkMine, runUndo, clearRecent, isHiddenItem, bootMs: Math.round(performance.now()) }; // handy for debugging (F12) and used by tools/test.js
   showWhatsNew();
   showRestoreNote();

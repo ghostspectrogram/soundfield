@@ -13,6 +13,7 @@ const store = require('./lib/store');
 const online = require('./lib/online');
 const teamsfx = require('./lib/teamsfx');
 const backup = require('./lib/backup');
+const wavecache = require('./lib/wavecache');
 
 if (process.env.SF_USERDATA) app.setPath('userData', process.env.SF_USERDATA);
 
@@ -84,7 +85,7 @@ if (testDialogs) {
 }
 
 protocol.registerSchemesAsPrivileged([
-  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, codeCache: true } },
 ]);
 
 const MIME = {
@@ -335,7 +336,7 @@ function pumpAnalysis() {
 // ------------------------------------------------------------------ loudness
 // Integrated loudness (LUFS) and true peak per file, measured while a waveform is built or in
 // the background for short sounds. Keyed by path + size + modified time, so an edited file is
-// measured again. Saved at most every 10 s.
+// measured again. Saved at most once a minute (the file is several MB), and at quit.
 let loudMap = null, loudTimer = null;
 const loudKey = (p, size, mtime) => `${p}|${size}|${mtime}`;
 function loudStore() { if (!loudMap) loudMap = store.loudness(); return loudMap; }
@@ -343,7 +344,7 @@ function setLoudness(p, size, mtime, v) {
   if (!v || v.lufs == null) return;
   const m = loudStore();
   m[loudKey(p, size, mtime)] = [v.lufs, v.tp];
-  if (!loudTimer) loudTimer = setTimeout(flushLoudness, 10000);
+  if (!loudTimer) loudTimer = setTimeout(flushLoudness, 60000);
 }
 function flushLoudness() {
   clearTimeout(loudTimer);
@@ -375,12 +376,11 @@ function getPeaksWorker() {
   peaksWorker.on('message', m => {
     const job = peakJobs.get(m.jobId);
     if (!job) return;
-    if (m.type === 'progress') { job.sender.send('peaks:progress', { jobId: m.jobId, peaks: m.peaks }); return; }
+    if (m.type === 'progress') { if (job.clientId) job.sender.send('peaks:progress', { jobId: job.clientId, peaks: m.peaks }); return; }
     peakJobs.delete(m.jobId);
     if (m.type === 'done') {
       if (m.peaks.loudness && job.file) setLoudness(job.file.path, job.file.size, job.file.mtime, m.peaks.loudness);
-      peakCache.set(job.key, m.peaks);
-      while (peakCache.size > 48) peakCache.delete(peakCache.keys().next().value);
+      rememberPeaks(job.key, m.peaks);
       job.resolve(m.peaks);
     } else job.resolve(null);
   });
@@ -391,6 +391,55 @@ function getPeaksWorker() {
     peaksWorker = null;
   });
   return peaksWorker;
+}
+
+function rememberPeaks(key, peaks) {
+  peakCache.delete(key);
+  peakCache.set(key, peaks);
+  while (peakCache.size > 48) peakCache.delete(peakCache.keys().next().value);
+}
+// Waveforms of big files are also kept on disk between runs (lib/wavecache.js).
+const waveFile = (p, fmt) => (fmt.size >= wavecache.MIN_FILE ? wavecache.cacheFile(path.join(app.getPath('userData'), 'waves'), p, fmt.size, fmt.mtime) : null);
+const peaksKey = (p, fmt) => `${p}|${fmt.size}|${fmt.mtime}`;
+// From memory or disk, or null. A waveform made without loudness doesn't do when loudness is wanted.
+const goodPeaks = (peaks, loud) => (peaks && (!loud || peaks.loudness) ? peaks : null);
+async function savedPeaks(p, fmt, loud) {
+  const key = peaksKey(p, fmt);
+  const hit = goodPeaks(peakCache.get(key), loud);
+  if (hit) { rememberPeaks(key, hit); return hit; }
+  const file = waveFile(p, fmt);
+  const kept = file && goodPeaks(await wavecache.load(file), loud);
+  if (!kept || kept.frames !== fmt.frames || kept.ch !== fmt.ch) return null;
+  if (kept.loudness) setLoudness(p, fmt.size, fmt.mtime, kept.loudness);
+  rememberPeaks(key, kept);
+  return kept;
+}
+
+// The next sound in the list gets its waveform ready while you're on this one. Only when nothing
+// else is being read, and any click on another sound stops it. Not for cloud-only files (reading
+// one would download it) or Epidemic sounds (nothing listens to those in the background).
+const PRELOAD_MIN = Math.min(2e6, wavecache.MIN_FILE), PRELOAD_MAX = 250e6;
+let preloadId = 0;
+async function preloadPeaks({ lib: libId, rel, path: p, ch, weights }) {
+  const started = Atomics.load(peaksCancel, 0);
+  const lib = libraries.find(l => l.id === libId);
+  if (!lib || epidemicFilter(lib)({ rel })) return false;
+  const st = await fsp.stat(p);
+  if (st.size < PRELOAD_MIN || st.size > PRELOAD_MAX || !st.blocks) return false; // no blocks on disk: cloud-only
+  const info = await probe(p);
+  if (!info || info.ch !== ch || (info.codec !== 'pcm' && info.codec !== 'float')) return false;
+  const fmt = { codec: info.codec, ch: info.ch, blockAlign: info.blockAlign, be: !!info.be, unsigned8: !!info.unsigned8, frames: info.frames, dataOffset: info.dataOffset, size: info.size, mtime: info.mtime };
+  const known = loudStore()[loudKey(p, fmt.size, fmt.mtime)] || info.frames / info.sr > 1200;
+  const loud = known ? null : { sr: info.sr, weights };
+  if (await savedPeaks(p, fmt, loud)) return true;
+  const { bucketFor } = await import(require('url').pathToFileURL(path.join(__dirname, 'shared', 'pcm.mjs')).href);
+  if (peakJobs.size || Atomics.load(peaksCancel, 0) !== started) return false; // you've clicked something meanwhile
+  const id = --preloadId;
+  Atomics.store(peaksCancel, 0, id);
+  return new Promise(resolve => {
+    peakJobs.set(id, { resolve: r => resolve(!!r), clientId: 0, loud, key: peaksKey(p, fmt), sender: null, file: { path: p, size: fmt.size, mtime: fmt.mtime } });
+    getPeaksWorker().postMessage({ jobId: id, path: p, fmt, bucket: bucketFor(fmt.frames), loud, saveTo: waveFile(p, fmt) });
+  });
 }
 
 // ------------------------------------------------------------------ file reads
@@ -557,16 +606,39 @@ function regionDir() {
   return typeof custom === 'string' && path.isAbsolute(custom) ? custom : path.join(app.getPath('documents'), 'Soundfield Regions');
 }
 
+// ------------------------------------------------------------------ quick start
+// Read while the window is still loading, so they're ready when it asks.
+let indexTexts = null;
+const readIndexTexts = async () => Object.fromEntries(await Promise.all(libraries.map(async l => [l.id, await store.indexText(l.id)])));
+
+// The category each sound's name gives, remembered so a start doesn't work out every name again:
+// { v: rules version, libs: { id: { h, s } } }, one letter per sound (see categoriesFor in app.js).
+// The version is taken from the rules file itself, so any change to the rules starts afresh.
+let rulesVersion = '', categoryData = null, categoryTimer = null;
+function categoryStore() { return (categoryData ||= store.categories()); }
+function saveCategories(id, { h, s }) {
+  if (categoryStore().v !== rulesVersion) categoryData = { v: rulesVersion, libs: {} };
+  categoryData.libs[id] = { h, s };
+  for (const k of Object.keys(categoryData.libs)) if (!libraries.some(l => l.id === k)) delete categoryData.libs[k];
+  clearTimeout(categoryTimer);
+  categoryTimer = setTimeout(flushCategories, 3000);
+}
+function flushCategories() { clearTimeout(categoryTimer); categoryTimer = null; store.saveCategories(categoryData); }
+
 // ------------------------------------------------------------------ IPC
 function registerIpc() {
-  ipcMain.handle('state:get', () => {
+  ipcMain.handle('state:get', async () => {
     const libs = libraries.map(libPublic);
-    const records = {};
-    for (const l of libraries) records[l.id] = store.index(l.id);
+    // The indexes go over as text and are parsed in the window: far quicker than sending 40,000 objects.
+    const texts = indexTexts || readIndexTexts();
+    indexTexts = null;
+    const records = await texts;
     const analysis = {};
     for (const l of libraries) analysis[l.id] = analysisForRenderer(l.id);
-    return { libs, records, analysis, typeOverrides, projects: store.projects(), downloads: store.downloads(), favorites: [...favorites], mine: mineStore(), overrides, sep: path.sep, platform: process.platform };
+    return { libs, records, categories: { v: rulesVersion, libs: categoryStore().v === rulesVersion ? categoryStore().libs : {} }, analysis, typeOverrides, projects: store.projects(), downloads: store.downloads(), favorites: [...favorites], mine: mineStore(), overrides, sep: path.sep, platform: process.platform };
   });
+
+  ipcMain.handle('categories:save', (e, id, entry) => { saveCategories(id, entry); return true; });
 
   // ---------------------------------------------------------------- projects
   // A project is a list of references to sounds; it never moves files.
@@ -784,18 +856,26 @@ function registerIpc() {
 
   ipcMain.handle('file:readAll', (e, p) => fsp.readFile(p));
 
-  ipcMain.handle('file:peaks', (e, req) => {
+  ipcMain.handle('file:peaks', async (e, req) => {
     const { jobId, path: p, fmt, bucket, loud } = req;
+    const key = peaksKey(p, fmt);
+    // Already being read (it was next in the list): carry on with that instead of starting over.
+    for (const j of peakJobs.values()) {
+      if (j.key !== key || (loud && !j.loud)) continue;
+      j.resolve(null);
+      return new Promise(resolve => Object.assign(j, { resolve, clientId: jobId, sender: e.sender }));
+    }
     Atomics.store(peaksCancel, 0, jobId);
-    const key = `${p}|${fmt.size}|${fmt.mtime}|${bucket}|${loud ? 'L' : ''}`;
-    const hit = peakCache.get(key);
-    if (hit) { peakCache.delete(key); peakCache.set(key, hit); return hit; }
-    for (const [id, j] of peakJobs) if (id !== jobId) { j.resolve(null); peakJobs.delete(id); }
+    for (const [id, j] of peakJobs) { j.resolve(null); peakJobs.delete(id); }
+    const saved = await savedPeaks(p, fmt, loud);
+    if (saved) return saved;
+    if (Atomics.load(peaksCancel, 0) !== jobId) return null; // another sound was picked meanwhile
     return new Promise(resolve => {
-      peakJobs.set(jobId, { resolve, key, sender: e.sender, file: { path: p, size: fmt.size, mtime: fmt.mtime } });
-      getPeaksWorker().postMessage({ jobId, path: p, fmt, bucket, loud: loud || null });
+      peakJobs.set(jobId, { resolve, clientId: jobId, loud, key, sender: e.sender, file: { path: p, size: fmt.size, mtime: fmt.mtime } });
+      getPeaksWorker().postMessage({ jobId, path: p, fmt, bucket, loud: loud || null, saveTo: waveFile(p, fmt) });
     });
   });
+  ipcMain.handle('file:preload', (e, req) => preloadPeaks(req).catch(() => false));
 
   ipcMain.handle('file:reveal', (e, p) => { shell.showItemInFolder(p); return true; });
   // A materialized folder opens in Explorer; a zip is shown selected in its folder.
@@ -1462,6 +1542,7 @@ function registerOnlineIpc() {
     backup.read(file); // checked before anything is touched
     flushForBackup();
     const before = backup.create(app.getPath('userData'), backupDir(), { kind: 'before restore', version: getAppInfo().version });
+    if (loudTimer) flushLoudness(); // not part of a backup, so keep what was measured
     store.freeze(); // from here on, nothing may overwrite the restored files
     const done = backup.restore(app.getPath('userData'), file);
     fs.writeFileSync(restoreNoteFile(), JSON.stringify({ from: path.basename(file), createdAt: done.createdAt, undo: before.path }));
@@ -1513,6 +1594,8 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   store.init(app.getPath('userData'));
   libraries = store.libraries();
+  indexTexts = readIndexTexts();
+  rulesVersion = crypto.createHash('sha1').update(fs.readFileSync(path.join(__dirname, 'shared', 'categorize.mjs'))).digest('hex').slice(0, 12);
   favorites = new Set(store.favorites());
   overrides = store.overrides();
   typeOverrides = store.typeOverrides();
@@ -1537,7 +1620,7 @@ app.whenReady().then(async () => {
   // Quietly pick up added / changed / removed files after the UI is up.
   win.webContents.once('did-finish-load', () => {
     if (!process.env.SF_NO_SCAN) setTimeout(() => libraries.forEach(l => queueScan(l.id)), 1500); // SF_NO_SCAN: speed tests on a copy of the index
-    setTimeout(() => prunePreviews(true), 8000);
+    setTimeout(() => { prunePreviews(true); loudStore(); }, 8000);
     setTimeout(cleanRegions, 15000);
     setTimeout(autoBackup, 45000);
     setInterval(autoBackup, 3 * 3600e3);
@@ -1546,4 +1629,4 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => app.quit());
-app.on('will-quit', () => { flushSettings(); if (loudTimer) flushLoudness(); if (mineTimer) flushMine(); });
+app.on('will-quit', () => { flushSettings(); if (loudTimer) flushLoudness(); if (mineTimer) flushMine(); if (categoryTimer) flushCategories(); });

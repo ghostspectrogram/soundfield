@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('api', {
   readRange: (p, offset, length) => ipcRenderer.invoke('file:read', p, offset, length),
   readFile: p => ipcRenderer.invoke('file:readAll', p),
   peaks: req => ipcRenderer.invoke('file:peaks', req),
+  preloadPeaks: req => ipcRenderer.invoke('file:preload', req),
+  saveCategories: (id, entry) => ipcRenderer.invoke('categories:save', id, entry),
   reveal: p => ipcRenderer.invoke('file:reveal', p),
   showExport: (p, isFile) => ipcRenderer.invoke('file:showExport', p, isFile),
   saveProjects: list => ipcRenderer.invoke('proj:save', list),

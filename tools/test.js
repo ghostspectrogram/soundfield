@@ -52,6 +52,7 @@ async function unitTests(lib) {
   const { probe } = require('../lib/probe');
   const { writeRegionSync } = require('../lib/region');
   const { zipListing } = require('../lib/zip');
+  const t00 = Date.now();
   const out = path.join(tmp, 'regions');
   const long = path.join(lib, 'Long Room Tone.wav');
   const info = await probe(long);
@@ -65,6 +66,28 @@ async function unitTests(lib) {
   check('Region export converts AIFF to WAV', a2 && a2.frames === ai.frames && a2.codec === 'pcm' && !a2.be, a2 ? `${a2.frames} frames` : 'unreadable');
   const z = await zipListing(path.join(lib, 'Packs', 'Small Pack.zip'));
   check('Zip listing', z && z.files.length === 1 && z.total > 0 && z.zipSize > 0, z ? `${z.files.length} file, ${z.total} bytes` : 'unreadable');
+
+  // Saved waveforms: small, close to the original, and the folder stays under its limit.
+  const wavecache = require('../lib/wavecache');
+  const { PeakBuilder } = await import('../shared/pcm.mjs');
+  const pb = new PeakBuilder(2, 200001, 8), L = new Float32Array(200001), R = new Float32Array(200001);
+  for (let i = 0; i < L.length; i++) { L[i] = 0.7 * Math.sin(i / 9) * Math.exp(-i / 60000); R[i] = i % 5000 < 50 ? -0.9 : 0.001; }
+  pb.push([L, R], L.length);
+  const full = pb.result(), kept = wavecache.decode(wavecache.encode(full));
+  let worst = 0; // biggest difference in dB, for anything above -80 dB
+  for (let c = 0; c < 2; c++) for (let b = 0; b < kept.nb; b++) {
+    const a = Math.max(full.data[c][b * 6 + 1], b * 2 + 1 < full.nb ? full.data[c][b * 6 + 4] : -1), k = kept.data[c][b * 3 + 1];
+    if (Math.abs(a) > 1e-4) worst = Math.max(worst, a * k > 0 ? Math.abs(20 * Math.log10(a / k)) : 99);
+  }
+  check('Saved waveforms match the original', worst < 0.4 && kept.frames === 200001 && Math.abs(kept.levels[0].peak - Math.max(...[0, 1].flatMap(k => Array.from({ length: full.nb }, (_, b) => Math.abs(full.data[0][b * 3 + k]))))) < 1e-9, `within ${worst.toFixed(2)} dB`);
+  const wd = path.join(tmp, 'waves-test');
+  for (let i = 0; i < 6; i++) { wavecache.save(path.join(wd, `${i}.wave`), full, 1e9); fs.utimesSync(path.join(wd, `${i}.wave`), new Date(t00 - (6 - i) * 1000), new Date(t00 - (6 - i) * 1000)); }
+  const one = fs.statSync(path.join(wd, '0.wave')).size;
+  wavecache.save(path.join(wd, 'new.wave'), full, one * 5);
+  const left = fs.readdirSync(wd);
+  check('Saved waveforms stay under the size limit, newest kept', left.length === 4 && left.includes('new.wave') && left.includes('5.wave') && !left.includes('0.wave'), left.join(', '));
+  fs.writeFileSync(path.join(wd, 'bad.wave'), 'nonsense');
+  check('A damaged saved waveform is ignored', await wavecache.load(path.join(wd, 'bad.wave')) === null);
 
   // Backups: keep the newest automatic ones; manual and "before restore" ones are never pruned.
   const backup = require('../lib/backup');
@@ -94,10 +117,15 @@ try {
   if (args.includes('--perf')) {
     // A copy of the real index: startup, filtering, search and project speed on your actual library size.
     const real = path.join(process.env.APPDATA, 'Soundfield');
-    for (const f of ['libraries.json', 'projects.json', 'favorites.json', 'overrides.json', 'types.json']) {
+    for (const f of ['libraries.json', 'projects.json', 'favorites.json', 'overrides.json', 'types.json', 'settings.json']) { // settings: your own sorting and view
       if (fs.existsSync(path.join(real, f))) fs.copyFileSync(path.join(real, f), path.join(userData, f));
     }
     for (const d of ['index', 'analysis']) if (fs.existsSync(path.join(real, d))) fs.cpSync(path.join(real, d), path.join(userData, d), { recursive: true });
+    // The first start after an update works out every category; what counts is every start after it.
+    const cold = run(`(async () => ({ bootMs: window.__sf.bootMs, types: window.__sf.S.items.map(it => it.type).join() }))()`, { SF_NO_SCAN: '1' });
+    const warm = run(`(async () => ({ types: window.__sf.S.items.map(it => it.type).join() }))()`, { SF_NO_SCAN: '1' });
+    if (cold.types !== warm.types) { failed++; console.log('  FAIL  Remembered categories differ from fresh ones'); }
+    else console.log(`  PASS  Remembered categories match fresh ones  (first start ${cold.bootMs} ms)`);
     const out = run(withCfg({ mode: 'perf' }), { SF_NO_SCAN: '1', SF_TEST: '1' });
     failed += report('Speed run (copy of your library index)', out);
     const m = out.metrics;
@@ -127,11 +155,11 @@ try {
     const exportDir = path.join(tmp, 'exports');
     fs.mkdirSync(exportDir);
     const team = `http://127.0.0.1:${port}`;
-    const first = run(withCfg({ mode: 'first', version: pkg.version, count, fixtures, marker, exportDir, libDir: lib, driveRoot: path.parse(tmp).root, team }), { SF_TEST: '1', SF_TEAMSFX_BASE: team, SF_BACKUPS: path.join(tmp, 'backups') });
+    const first = run(withCfg({ mode: 'first', version: pkg.version, count, fixtures, marker, exportDir, libDir: lib, driveRoot: path.parse(tmp).root, team }), { SF_TEST: '1', SF_WAVE_MIN: '1000', SF_TEAMSFX_BASE: team, SF_BACKUPS: path.join(tmp, 'backups') });
     failed += report('First start', first);
     // 3. Restart: preferences and the index must still be there (plus the sound extracted from the
     //    zip and the 3 copies made inside the library).
-    const again = run(withCfg({ mode: 'restart', count: count + 4, marker }), { SF_NO_SCAN: '1' });
+    const again = run(withCfg({ mode: 'restart', count: count + 4, marker }), { SF_NO_SCAN: '1', SF_WAVE_MIN: '1000' });
     failed += report('Restart', again);
     failed += report('File helpers', await unitTests(lib));
     console.log(`\n  boot ${first.metrics.bootMs} ms · filter ${first.metrics.filterAllMs} ms · heap ${first.metrics.heapMB} MB`);

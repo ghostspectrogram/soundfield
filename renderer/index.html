@@ -5,6 +5,23 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>Soundfield</title>
 <link rel="stylesheet" href="styles.css">
+<!-- Everything app.js imports, asked for at once instead of one after the other. -->
+<link rel="modulepreload" href="js/engine.js">
+<link rel="modulepreload" href="js/waveform.js">
+<link rel="modulepreload" href="js/speakers.js">
+<link rel="modulepreload" href="js/vlist.js">
+<link rel="modulepreload" href="js/online.js">
+<link rel="modulepreload" href="js/settings.js">
+<link rel="modulepreload" href="js/spectro.js">
+<link rel="modulepreload" href="js/sources.js">
+<link rel="modulepreload" href="js/chunked.js">
+<link rel="modulepreload" href="js/layouts.js">
+<link rel="modulepreload" href="js/whats-new.js">
+<link rel="modulepreload" href="js/search.js">
+<link rel="modulepreload" href="../shared/categorize.mjs">
+<link rel="modulepreload" href="../shared/loudness.mjs">
+<link rel="modulepreload" href="../shared/pcm.mjs">
+<link rel="modulepreload" href="../shared/spectro.mjs">
 </head>
 <body>
 <div id="app">

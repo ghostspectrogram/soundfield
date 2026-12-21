@@ -2,6 +2,16 @@
 // Each version's entry lists what someone using Soundfield will notice, in plain words.
 export const RELEASES = [
   {
+    version: '0.2.0-beta.14',
+    date: '2026-12-21',
+    items: [
+      'Waveforms of big files (over 10 MB) are remembered, so they show almost at once the next time, even after a restart. They take about 100 KB each and never more than 64 MB in total; the ones you haven’t used for longest go first.',
+      'Going through a list, the next sound’s waveform is prepared while you’re on the current one. Epidemic sounds and files that are only in the cloud are left out.',
+      'Soundfield opens about twice as fast with a big library. The first start after an update can take a little longer.',
+      'Search results show up sooner after you stop typing.',
+    ],
+  },
+  {
     version: '0.2.0-beta.13',
     date: '2026-11-05',
     items: [

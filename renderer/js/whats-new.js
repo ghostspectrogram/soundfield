@@ -2,6 +2,14 @@
 // Each version's entry lists what someone using Soundfield will notice, in plain words.
 export const RELEASES = [
   {
+    version: '0.2.0-beta.15',
+    date: '2026-12-21',
+    items: [
+      'Better categories for sounds whose names were misread. FilmCow sounds are no longer all Animals, dark drones are Designed instead of Aircraft, music packs are Musical, and cars that reverse are Vehicles. Categories you set yourself stay as they are.',
+      'Online previews now take up to 100 MB instead of 300. You can change this in Settings → Saving & files.',
+    ],
+  },
+  {
     version: '0.2.0-beta.14',
     date: '2026-12-21',
     items: [

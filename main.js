@@ -1272,7 +1272,7 @@ function teamError(r, err) {
   return new Error({ 401: 'Team SFX didn’t accept your Soundfield key (Settings → Accounts → Team SFX).', 403: 'Your Soundfield key has been turned off by the Team SFX owner.', 404: 'That sound is no longer in Team SFX.', 429: 'Team SFX: too many downloads for now (2000 a day per key).', 503: 'Team SFX can’t reach its Dropbox right now. Try again later.' }[err.status] || err.message);
 }
 
-// The preview cache keeps the most recent 300 files / 300 MB. Half-finished downloads left
+// The preview cache keeps the most recent 300 files / 100 MB. Half-finished downloads left
 // behind by a crash are removed too. Runs at most once a minute.
 let prunedAt = 0;
 function prunePreviews(force) {
@@ -1291,7 +1291,7 @@ function prunePreviews(force) {
     } catch {}
   }
   list.sort((a, b) => b.t - a.t);
-  const capMB = Math.max(50, Number(prefsNow().previewCacheMB) || 300); // Settings → Saving & files
+  const capMB = Math.max(50, Number(prefsNow().previewCacheMB) || 100); // Settings → Saving & files
   let total = 0;
   list.forEach((f, i) => {
     total += f.size;

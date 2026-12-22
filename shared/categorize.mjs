@@ -18,25 +18,25 @@ const DEFS = [
   ['background', 'Background', ['AMB', 'ATMS'], w('ambiences?', 'ambiances?', 'ambient', 'amb', 'atmos', 'atmospheres?', 'backgrounds?', 'bgs?', 'soundscapes?', 'environments?')],
   ['crowds', 'Crowds', ['CROWD', 'CRWD', 'CRWDS'], w('crowds?', 'walla', 'applause', 'clapping', 'cheer(s|ing)?', 'audiences?', 'spectators?', 'protests?', 'loop group')],
   ['footsteps', 'Footsteps', ['FEET', 'FOOT', 'FTSTP'], w('foot ?steps?', 'steps?', 'walk(s|ing|ed)?', 'jog(s|ging)?', 'sprint(s|ing)?', 'shuffl(e|es|ing)', 'stomp(s|ing)?', 'treads?', 'pacing', 'strides?', 'gallop(s|ing)?', 'trot(s|ting)?', 'march(es|ing)?')],
-  ['voice', 'Voice', ['VOX', 'VOC', 'DIAL', 'VOICE'], w('voices?', 'vocals?', 'vox', 'vo', 'voiceovers?', 'voice ?over', 'dialog(ue)?s?', 'speech', 'speak(s|ing)?', 'spoken', 'talk(s|ing)?', 'conversations?', 'narrat(or|ion|es|ing)', 'announc(er|ement)s?', 'whisper(s|ing|ed)?', 'shout(s|ing|ed)?', 'scream(s|ing|ed)?', 'yell(s|ing|ed)?', 'laugh(s|ing|ter)?', 'giggl(e|es|ing)', 'crying', 'sobs?', 'sobbing', 'grunts?', 'efforts?', 'exertions?', 'moans?', 'groans?', 'pant(s|ing)', 'chants?', 'adr', 'wild ?lines?', 'babbl(e|ing)', 'babies', 'baby', 'one ?words?', 'acapellas?', 'a ?cappellas?')],
-  ['human', 'Human', ['HUMN', 'HMN', 'HUM'], w('breath(s|ing)?', 'breathe', 'inhal(e|es|ing)', 'exhal(e|es|ing)', 'gasps?', 'coughs?', 'coughing', 'sneez(e|es|ing)', 'sniff(s|ing)?', 'snor(e|es|ing)', 'burps?', 'belch(es|ing)?', 'hiccups?', 'spit(s|ting)?', 'vomit(s|ing)?', 'puk(e|ing)', 'heart ?beats?', 'kiss(es|ing)?', 'peeing', 'urinat(e|ing)', 'gulps?', 'swallow(s|ing)?', 'sighs?', 'finger ?snaps?', 'yawns?')],
+  ['voice', 'Voice', ['VOX', 'VOC', 'DIAL', 'VOICE'], w('voices?', 'vocals?', 'vox', 'vo', 'voiceovers?', 'voice ?over', 'dialog(ue)?s?', 'speech', 'speak(s|ing)?', 'spoken', 'talk(s|ing)?', 'conversations?', 'narrat(or|ion|es|ing)', 'announc(er|ement)s?', 'whisper(s|ing|ed)?', 'shout(s|ing|ed)?', 'scream(s|ing|ed)?', 'yell(s|ing|ed)?', 'laugh(s|ing|ter)?', 'giggl(e|es|ing)', 'crying', 'sobs?', 'sobbing', 'grunts?', 'efforts?', 'exertions?', 'moans?', 'groans?', 'pant(s|ing)', 'chants?', 'adr', 'wild ?lines?', 'babbl(e|ing)', 'babies', 'baby', 'one ?words?', 'acapellas?', 'a ?cappellas?', 'oof')],
+  ['human', 'Human', ['HUMN', 'HMN', 'HUM'], w('breath(s|ing)?', 'breathe', 'inhal(e|es|ing)', 'exhal(e|es|ing)', 'gasps?', 'coughs?', 'coughing', 'sneez(e|es|ing)', 'sniff(s|ing)?', 'snor(e|es|ing)', 'burps?', 'belch(es|ing)?', 'hiccups?', 'spit(s|ting)?', 'vomit(s|ing)?', 'puk(e|ing)', 'heart ?beats?', 'kiss(es|ing)?', 'peeing', 'urinat(e|ing)', 'gulps?', 'swallow(s|ing)?', 'sighs?', 'finger ?snaps?', 'yawns?', 'mouth ?(pops?|sounds?)')],
   // Words that only ever mean music. Instrument names come much later (see below), so a
   // "Cymbal Whoosh" is a whoosh and a "Magic Choir" is magic.
-  ['musical', 'Musical', ['MUSC', 'MUS', 'MUSIC'], w('music', 'musical', 'songs?', 'singing', 'sung', 'instrumental', 'soundtrack', 'melody', 'stems', '\\d{2,3} ?bpm', 'bpm', 'orchestra(l)?', 'chords?', 'chord ?progressions?', 'arpeggios?', 'music ?box', 'riffs?', 'grooves?')],
+  ['musical', 'Musical', ['MUSC', 'MUS', 'MUSIC'], w('music', 'musical', 'songs?', 'singing', 'sung', 'instrumental', 'soundtrack', 'melody', 'stems', '\\d{2,3} ?bpm', 'bpm', 'orchestra(l)?', 'chords?', 'chord ?progressions?', 'arpeggios?', 'music ?box', 'riffs?', 'grooves?', 'drum ?loops?', 'perc', '808s?')],
   ['swooshes', 'Swooshes', ['WHSH', 'SWSH', 'SWOOSH', 'WHOOSH'], w('whoosh(es)?', 'swoosh(es)?', 'swish(es)?', 'swoops?', 'swipes?', 'woosh(es)?')],
   ['designed', 'Designed', ['DSGN', 'DESN', 'DESIGN'], w('designed', 'risers?', 'braams?', 'stingers?', 'sub ?drops?', 'trailer', 'cinematic', 'transitions?', 'morph(s|ing)?', 'granular', 'reversed?', 'downers?', 'uplifters?', 'bass ?drops?')],
   ['fireworks', 'Fireworks', ['FWRK', 'FIREWK', 'FRWK', 'FIRWK'], w('fireworks?', 'firecrackers?', 'sparklers?')],
   ['explosions', 'Explosions', ['EXPL', 'EXPLO'], w('explosions?', 'explod(e|es|ing)', 'blasts?', 'detonat(e|es|ion|ions)', 'bombs?', 'grenades?', 'kaboom', 'dynamite')],
-  ['lasers', 'Lasers', ['LASR', 'LASER'], w('lasers?', 'phasers?', 'blasters?', 'ray ?guns?')],
+  ['lasers', 'Lasers', ['LASR', 'LASER'], w('lasers?', 'phasers?', 'blasters?', 'ray ?guns?', 'light ?guns?')],
   ['tools', 'Tools', ['TOOL', 'TOOLS'], w('tools?', 'drills?', 'drilling', 'saws?', 'sawing', 'chainsaws?', 'hammer(s|ing)?', 'wrench(es)?', 'screwdrivers?', 'sanders?', 'sanding', 'grinders?', 'grinding', 'nail ?guns?', 'jackhammers?', 'pliers', 'chisel(s|ing)?', 'rakes?', 'raking', 'lawn ?mowers?', 'leaf ?blowers?', 'hedge ?trimmers?', 'staple ?guns?', 'power ?tools?')],
   ['guns', 'Guns', ['GUN', 'GUNS'], w('guns?', 'gunshots?', 'gun ?fire', 'gunfire', 'rifles?', 'pistols?', 'shotguns?', 'revolvers?', 'machine ?guns?', 'reload(s|ing)?', 'snipers?', 'ak ?47', 'uzi', 'firearms?', 'silenced', 'suppressed', 'suppressors?', 'cannons?', 'artillery', 'mortars?', 'muzzle')],
   ['bullets', 'Bullets', ['BLLT', 'BULT', 'BULLET'], w('bullets?', 'ricochets?', 'whiz ?bys?', 'bullet ?bys?', 'shell ?casings?', 'casings?')],
-  ['weapons', 'Weapons', ['WEAP', 'WPN'], w('swords?', 'knif(e|es)', 'axes?', 'arrows?', 'blades?', 'whips?', 'maces?', 'spears?', 'daggers?', 'unsheath(e|es|ing)', 'sheath(e|es|ing)?', 'katanas?', 'armou?r', 'crossbows?', 'shields?', 'polearms?', 'catapults?', 'trebuchets?')],
+  ['weapons', 'Weapons', ['WEAP', 'WPN'], w('swords?', 'knif(e|es)', 'axes?', 'arrows?', 'blades?', 'whips?', 'maces?', 'spears?', 'daggers?', 'unsheath(e|es|ing)', 'sheath(e|es|ing)?', 'katanas?', 'armou?r', 'crossbows?', 'shields?', 'polearms?', 'catapults?', 'trebuchets?', 'cleavers?', 'harpoons?')],
   ['fight', 'Fight', ['FGHT', 'FIGHT'], w('punch(es|ing)?', 'kicks?', 'kicking', 'body ?falls?', 'bodyfalls?', 'slaps?', 'slapping', 'fights?', 'fighting', 'grabs?', 'tackles?', 'brawls?', 'body ?hits?', 'martial')],
   ['scifi', 'Scifi', ['SCI', 'SCIFI'], w('sci ?fi', 'scifi', 'spaceships?', 'space ?ships?', 'starships?', 'teleport(s|er|ing)?', 'futuristic', 'holograms?', 'force ?fields?', 'warp(s|ing)?', 'tractor ?beam')],
   ['robots', 'Robots', ['ROBO', 'ROBT', 'ROBOT'], w('robots?', 'robotic', 'droids?', 'cyborgs?', 'androids?', 'mechs?')],
   ['magic', 'Magic', ['MAGC', 'MAGI', 'MAGIC'], w('magic(al)?', 'spells?', 'shimmers?', 'sparkl(e|es|y)', 'fair(y|ies)', 'enchant(ed|ment|ing)?', 'wands?', 'potions?', 'curses?', 'mystic(al)?', 'poof')],
-  ['creatures', 'Creatures', ['CREA', 'CRTR', 'CREAT'], w('creatures?', 'monsters?', 'dragons?', 'zombies?', 'beasts?', 'demons?', 'ghouls?', 'ghosts?', 'trolls?', 'orcs?', 'goblins?', 'aliens?', 'werewol(f|ves)', 'dinosaurs?', 'kaiju', 'spirits?')],
+  ['creatures', 'Creatures', ['CREA', 'CRTR', 'CREAT'], w('creatures?', 'monsters?', 'dragons?', 'zombies?', 'beasts?', 'demons?', 'ghouls?', 'ghosts?', 'trolls?', 'orcs?', 'goblins?', 'aliens?', 'werewol(f|ves)', 'dinosaurs?', 'kaiju', 'spirits?', 'crawlers?')],
   ['cartoon', 'Cartoon', ['TOON', 'CART', 'CRTN'], w('cartoons?', 'toon', 'boings?', 'slide ?whistles?', 'comedic', 'comedy', 'goofy', 'zany', 'wacky', 'looney', 'kazoo')],
   ['gore', 'Gore', ['GORE'], w('gore', 'gory', 'blood(y)?', 'flesh', 'guts', 'bone ?(breaks?|cracks?|snaps?)', 'squish(es|y|ing)?', 'stabs?', 'stabbing', 'dismember(ment)?', 'decapitat(e|ion)', 'splatter')],
   ['vehicles', 'Vehicles', ['VEH', 'VEHI'], w('cars?', 'vehicles?', 'trucks?', 'engines?', 'motorcycles?', 'motorbikes?', 'bikes?', 'bicycles?', 'bus(es)?', 'vans?', 'suvs?', 'tires?', 'tyres?', 'skids?', 'brakes?', 'braking', 'jeeps?', 'tractors?', 'atvs?', 'racing', 'race ?cars?', 'drive ?bys?', 'pass ?bys?', 'revs?', 'revving', 'ignition', 'exhaust', 'honk(s|ing)?', 'wagons?', 'carriages?', 'scooters?', 'ambulances?', 'police ?cars?', 'fire ?trucks?', 'forklifts?', 'limousines?', 'taxis?', 'tanks? (tread|engine|drive)')],
@@ -52,39 +52,39 @@ const DEFS = [
   ['clocks', 'Clocks', ['CLOCK', 'CLOK', 'CLCK'], w('clocks?', 'tick(s|ing)?', 'tock', 'cuckoo', 'grandfather ?clock', 'stopwatch', 'wristwatch')],
   ['horns', 'Horns', ['HORN', 'HORNS'], w('horns?', 'foghorns?', 'air ?horns?', 'vuvuzelas?')],
   ['whistles', 'Whistles', ['WHSTL', 'WHIS', 'WHST', 'WHISTL'], w('whistl(e|es|ing)')],
-  ['toys', 'Toys', ['TOY', 'TOYS'], w('toys?', 'baby ?rattles?', 'wind ?ups?', 'jack ?in ?the ?box', 'squeaky ?toys?', 'teddy', 'yo ?yo', 'spinning ?tops?', 'rubber ?duck')],
+  ['toys', 'Toys', ['TOY', 'TOYS'], w('toys?', 'baby ?rattles?', 'wind ?ups?', 'jack ?in ?the ?box', 'squeaky ?toys?', 'teddy', 'yo ?yo', 'spinning ?tops?', 'rubber ?duck', 'slinky', 'party ?blowers?', 'noise ?makers?')],
   ['games', 'Games', ['GAME', 'GAMES'], w('games?', 'gaming', 'arcade', 'casino', 'slot ?machines?', 'dice', 'playing ?cards?', 'card ?shuffle', 'chess', 'board ?games?', 'pinball', '8 ?bit', 'chiptune', 'video ?games?', 'poker ?chips?', 'roulette')],
   ['sports', 'Sports', ['SPRT', 'SPORT', 'SPRTS'], w('sports?', 'balls?', 'basketball', 'football', 'soccer', 'tennis', 'golf', 'baseball', 'hockey', 'skate(board|boarding|s)?', 'bowling', 'ping ?pong', 'volleyball', 'rugby', 'boxing', 'gym', 'dumbbells?', 'barbells?', 'treadmills?', 'ski(s|ing)?', 'surfboards?', 'rackets?', 'snowboard(ing)?', 'archery', 'referee')],
   ['equipment', 'Equipment', ['GEAR', 'EQUIP', 'EQPT'], w('equipment', 'gear', 'tactical', 'saddles?', 'bridles?', 'harness(es)?', 'tents?', 'camping', 'carabiners?', 'scuba', 'parachutes?', 'climbing ?gear', 'holsters?')],
   // Instruments: after the sound effect categories, before nature and materials.
-  ['musical', null, [], w('guitars?', 'pianos?', 'drums?', 'drum ?kits?', 'violins?', 'cellos?', 'synths?', 'synthesizers?', 'flutes?', 'trumpets?', 'trombones?', 'sax(ophone)?', 'harps?', 'choirs?', 'percussion', 'cymbals?', 'snares?', 'kick ?drums?', 'hi ?hats?', 'marimba', 'xylophone', 'ukulele', 'banjo', 'organ', 'accordion', 'harmonica', 'beats?', 'basslines?')],
+  ['musical', null, [], w('guitars?', 'pianos?', 'drums?', 'drum ?kits?', 'violins?', 'cellos?', 'synths?', 'synthesizers?', 'flutes?', 'trumpets?', 'trombones?', 'sax(ophone)?', 'harps?', 'choirs?', 'percussion', 'cymbals?', 'snares?', 'kick ?drums?', 'hi ?hats?', 'marimba', 'xylophone', 'ukulele', 'banjo', 'organ', 'accordion', 'harmonica', 'beats?', 'basslines?', 'maracas?', 'bongos?', 'kalimba', 'lyre')],
   ['rain', 'Rain', ['RAIN'], w('rain(s|ing|y|fall)?', 'drizzl(e|ing)', 'downpours?', 'raindrops?')],
   ['weather', 'Weather', ['WTHR', 'WEATH', 'WETH'], w('thunder(storms?|claps?)?', 'storms?', 'stormy', 'hail(storm)?', 'lightning', 'blizzards?', 'weather')],
   ['wind', 'Wind', ['WIND'], w('winds?', 'windy', 'gusts?', 'gusty', 'breezes?', 'breezy', 'gales?')],
   ['snow', 'Snow', ['SNOW'], w('snow(y|ball|balls|fall)?', 'slush', 'sleighs?')],
   ['ice', 'Ice', ['ICE'], w('ice', 'icy', 'icicles?', 'frozen', 'ice ?cubes?', 'freez(e|es|ing)', 'glacier')],
-  ['fire', 'Fire', ['FIRE'], w('fires?', 'flames?', 'burn(s|ing)?', 'torch(es)?', 'crackl(e|es|ing)', 'campfires?', 'bonfires?', 'lighters?', 'match ?strikes?', 'matches', 'blaze', 'inferno', 'flamethrowers?', 'fireplace', 'ignit(e|es|ion)')],
+  ['fire', 'Fire', ['FIRE'], w('fires?', 'flames?', 'burn(s|ing)?', 'torch(es)?', 'crackl(e|es|ing)', 'campfires?', 'bonfires?', 'lighters?', 'match ?strikes?', 'matches', 'blaze', 'inferno', 'flamethrowers?', 'fireplace', 'ignit(e|es|ion)', 'match ?box(es)?', 'match lighting')],
   ['geothermal', 'Geothermal', ['GEOT', 'GEO', 'GEOTH'], w('lava', 'geysers?', 'magma', 'volcan(o|oes|ic)', 'hot ?springs?', 'fumaroles?', 'mud ?pots?')],
   ['disaster', 'Natural Disaster', ['NATDIS', 'NTRL', 'DSTR', 'NATR'], w('earthquakes?', 'avalanches?', 'tornado(es)?', 'tsunamis?', 'landslides?', 'hurricanes?', 'rockfalls?')],
   ['water', 'Water', ['WATR', 'WATER', 'WTR'], w('water', 'watery', 'splash(es|ing)?', 'drips?', 'dripping', 'streams?', 'rivers?', 'creeks?', 'brooks?', 'waterfalls?', 'waves?', 'surf', 'ocean', 'seas?', 'lakes?', 'bubbl(e|es|ing|y)', 'faucets?', 'taps?', 'sinks?', 'toilets?', 'flush(es|ing)?', 'showers?', 'bath(tub)?s?', 'puddles?', 'underwater', 'hydrophone', 'fountains?', 'gurgl(e|es|ing)', 'drains?', 'plumbing', 'sprays?', 'spraying', 'hose')],
   ['doors', 'Doors', ['DOOR', 'DOORS'], w('doors?', 'gates?', 'door ?knobs?', 'door ?handles?', 'hinges?', 'knock(s|ing)?', 'garage ?doors?', 'screen ?doors?', 'cabinets?', 'cupboards?', 'lockers?', 'hatch(es)?')],
   ['drawers', 'Drawers', ['DRWR', 'DRAW', 'DRAWR'], w('drawers?')],
   ['windows', 'Windows', ['WNDW', 'WINDW', 'WNDO'], w('windows?', 'window ?blinds?', 'blinds', 'shutters?', 'curtains?')],
-  ['food', 'Food & Drink', ['FOOD', 'FOOD'], w('food', 'eat(s|ing)?', 'chew(s|ing)?', 'bites?', 'biting', 'crunch(es|ing|y)?', 'drink(s|ing)?', 'sips?', 'sipping', 'cook(s|ing)?', 'fry(ing)?', 'frying', 'sizzl(e|es|ing)', 'kitchen', 'cutlery', 'plates?', 'cups?', 'mugs?', 'soda', 'beer', 'coffee', 'tea', 'wine', 'cereal', 'chips', 'apples?', 'chopp(ing|ed)?', 'bowls?', 'utensils?', 'forks?', 'spoons?', 'pans?', 'pots?', 'kettles?', 'toaster', 'blender', 'dining', 'restaurant')],
+  ['food', 'Food & Drink', ['FOOD', 'FOOD'], w('food', 'eat(s|ing)?', 'chew(s|ing)?', 'bites?', 'biting', 'crunch(es|ing|y)?', 'drink(s|ing)?', 'sips?', 'sipping', 'cook(s|ing)?', 'fry(ing)?', 'frying', 'sizzl(e|es|ing)', 'kitchen', 'cutlery', 'plates?', 'cups?', 'mugs?', 'soda', 'beer', 'coffee', 'tea', 'wine', 'cereal', 'chips', 'apples?', 'chopp(ing|ed)?', 'bowls?', 'utensils?', 'forks?', 'spoons?', 'pans?', 'pots?', 'kettles?', 'toaster', 'blender', 'dining', 'restaurant', 'teapots?', 'silverware', 'spatulas?', 'wrappers?', 'bananas?')],
   ['glass', 'Glass', ['GLAS', 'GLASS'], w('glass(es)?', 'shatter(s|ing|ed)?', 'bottles?', 'jars?', 'windshields?', 'goblets?')],
   ['ceramics', 'Ceramics', ['CERM', 'CERA', 'CRMC'], w('ceramics?', 'porcelain', 'pottery', 'clay', 'tiles?', 'crockery', 'vases?')],
   ['liquid', 'Liquid & Mud', ['LIQ', 'MUD', 'LIQD'], w('mud(dy)?', 'slime', 'slimy', 'goo', 'gooey', 'liquids?', 'squelch(es|y|ing)?', 'sludge', 'ooze', 'oozing', 'viscous', 'suction ?cups?')],
   ['chemicals', 'Chemicals', ['CHEM'], w('chemicals?', 'chemistry', 'acid(ic)?', 'reactions?', 'fizz(es|ing|y)?', 'dissolv(e|es|ing)', 'corrosive', 'beakers?', 'laboratory', 'test ?tubes?', 'effervesc(e|ent|ing)')],
   ['machines', 'Machines', ['MACH', 'MCHN'], w('machines?', 'machinery', 'fans?', 'hvac', 'air ?condition(er|ers|ing)?', 'elevators?', 'lifts?', 'escalators?', 'printers?', 'washing ?machines?', 'dishwashers?', 'vacuum(s| cleaners?)?', 'pumps?', 'generators?', 'compressors?', 'appliances?', 'refrigerators?', 'fridges?', 'microwaves?', 'conveyors?', 'factory', 'industrial', 'vending', 'photocopiers?', 'dryers?')],
   ['motors', 'Motors', ['MOTR', 'MOTOR'], w('motors?', 'servos?', 'turbines?', 'actuators?')],
-  ['mechanical', 'Mechanical', ['MECH', 'MECHN'], w('mechanical', 'mechanisms?', 'switch(es)?', 'latch(es)?', 'levers?', 'locks?', 'unlock(s|ing)?', 'ratchets?', 'gears?', 'cogs?', 'relays?', 'pulleys?', 'clicks?', 'clicking', 'hydraulics?', 'pneumatics?', 'springs?', 'rollers?', 'winch(es)?', 'cranks?', 'clockwork')],
+  ['mechanical', 'Mechanical', ['MECH', 'MECHN'], w('mechanical', 'mechanisms?', 'switch(es)?', 'latch(es)?', 'levers?', 'locks?', 'unlock(s|ing)?', 'ratchets?', 'gears?', 'cogs?', 'relays?', 'pulleys?', 'clicks?', 'clicking', 'hydraulics?', 'pneumatics?', 'springs?', 'rollers?', 'winch(es)?', 'cranks?', 'clockwork', 'knobs?')],
   ['electricity', 'Electricity', ['ELEC', 'ELCT'], w('electric(al|ity)?', 'sparks?', 'sparking', 'zaps?', 'arcs?', 'arcing', 'buzz(es|ing)?', 'hum(s|ming)?', 'tesla', 'power ?lines?', 'transformers?', 'short ?circuits?', 'tasers?', 'electrocut(e|ion)', 'neon')],
   ['birds', 'Birds', ['BIRD', 'BIRDS'], w('birds?', 'birdsong', 'chirp(s|ing)?', 'tweet(s|ing)?', 'crows?', 'ravens?', 'seagulls?', 'gulls?', 'owls?', 'chickens?', 'hens?', 'roosters?', 'ducks?', 'geese', 'goose', 'parrots?', 'pigeons?', 'doves?', 'eagles?', 'hawks?', 'sparrows?', 'robins?', 'woodpeckers?', 'peacocks?', 'turkeys?', 'songbirds?', 'magpies?', 'vultures?', 'loons?')],
   ['wings', 'Wings', ['WING', 'WINGS'], w('wings?', 'wing ?flaps?', 'flapping', 'flaps?')],
-  ['animals', 'Animals', ['ANML', 'ANIM', 'ANMLS'], w('animals?', 'dogs?', 'barks?', 'barking', 'pupp(y|ies)', 'cats?', 'meows?', 'kittens?', 'purr(s|ing)?', 'cows?', 'moo(s|ing)?', 'horses?', 'neigh(s|ing)?', 'pigs?', 'oinks?', 'sheep', 'goats?', 'lions?', 'tigers?', 'bears?', 'wol(f|ves)', 'howl(s|ing)?', 'monkeys?', 'apes?', 'frogs?', 'toads?', 'insects?', 'bees?', 'flies', 'mosquito(es)?', 'crickets?', 'cicadas?', 'snakes?', 'rattlesnakes?', 'elephants?', 'whales?', 'dolphins?', 'seals?', 'rats?', 'mice', 'squirrels?', 'deer', 'fox(es)?', 'donkeys?', 'camels?', 'growl(s|ing)?', 'roar(s|ing)?', 'squeal(s|ing)?', 'bats?')],
+  ['animals', 'Animals', ['ANML', 'ANIM', 'ANMLS'], w('animals?', 'dogs?', 'barks?', 'barking', 'pupp(y|ies)', 'cats?', 'meows?', 'kittens?', 'purr(s|ing)?', 'cows?', 'moo(s|ing)?', 'horses?', 'neigh(s|ing)?', 'pigs?', 'oinks?', 'sheep', 'goats?', 'lions?', 'tigers?', 'bears?', 'wol(f|ves)', 'howl(s|ing)?', 'monkeys?', 'apes?', 'frogs?', 'toads?', 'insects?', 'bees?', 'flies', 'mosquito(es)?', 'crickets?', 'cicadas?', 'snakes?', 'rattlesnakes?', 'elephants?', 'whales?', 'dolphins?', 'seals?', 'rats?', 'mice', 'squirrels?', 'deer', 'fox(es)?', 'donkeys?', 'camels?', 'growl(s|ing)?', 'roar(s|ing)?', 'squeal(s|ing)?', 'bats?', 'fish')],
   ['paper', 'Paper', ['PAPR', 'PAPER'], w('paper', 'papers', 'cardboard', 'pages?', 'newspapers?', 'magazines?', 'notebooks?', 'tissues?', 'crumpl(e|es|ing)', 'envelopes?', 'flutter(s|ing)?')],
-  ['plastic', 'Plastic', ['PLAS', 'PLST', 'PLSTC'], w('plastic', 'pvc', 'acrylic', 'polystyrene', 'styrofoam', 'bubble ?wrap')],
-  ['cloth', 'Cloth', ['CLOTH', 'CLTH'], w('cloth', 'cloths', 'fabric', 'clothing', 'clothes', 'jackets?', 'coats?', 'shirts?', 'pants', 'trousers', 'jeans', 'dress(es)?', 'sheets?', 'blankets?', 'towels?', 'flags?', 'canvas', 'tarps?', 'denim', 'silk', 'wool')],
+  ['plastic', 'Plastic', ['PLAS', 'PLST', 'PLSTC'], w('plastic', 'pvc', 'acrylic', 'polystyrene', 'styrofoam', 'bubble ?wrap', 'foam (bits|friction|boards?)')],
+  ['cloth', 'Cloth', ['CLOTH', 'CLTH'], w('cloth', 'cloths', 'fabric', 'clothing', 'clothes', 'jackets?', 'coats?', 'shirts?', 'pants', 'trousers', 'jeans', 'dress(es)?', 'sheets?', 'blankets?', 'towels?', 'flags?', 'canvas', 'tarps?', 'denim', 'silk', 'wool', 'velcro', 'straps?')],
   ['leather', 'Leather', ['LETH', 'LEATH', 'LTHR'], w('leather', 'belts?')],
   ['rubber', 'Rubber', ['RUBR', 'RBBR', 'RUBB'], w('rubber', 'balloons?', 'latex', 'elastic', 'rubber ?bands?', 'squeegees?')],
   ['rope', 'Rope', ['ROPE'], w('ropes?', 'cords?', 'twine', 'lasso', 'knots?', 'rigging')],
@@ -93,13 +93,14 @@ const DEFS = [
   ['dirt', 'Dirt & Sand', ['DIRT', 'SAND'], w('dirt', 'sand', 'sandy', 'soil', 'dig(s|ging)?', 'shovel(s|ing)?', 'dust', 'dusty')],
   ['vegetation', 'Vegetation', ['VEG', 'VEGE', 'VEGT'], w('grass', 'leaves', 'leaf', 'bush(es)?', 'branch(es)?', 'trees?', 'foliage', 'twigs?', 'plants?', 'reeds?', 'corn', 'hay', 'bamboo', 'vines?', 'flowers?', 'undergrowth', 'shrubs?', 'hedges?')],
   ['wood', 'Wood', ['WOOD'], w('wood', 'wooden', 'timber', 'planks?', 'logs?', 'sticks?', 'boards?', 'creak(s|ing|y)?', 'splinter(s|ing)?', 'lumber', 'crates?')],
-  ['metal', 'Metal', ['METL', 'METAL', 'MTL'], w('metal', 'metallic', 'clang(s|ing)?', 'steel', 'iron', 'tin', 'alumin(um|ium)', 'copper', 'brass', 'sheet ?metal', 'pipes?', 'anvils?', 'girders?')],
+  ['metal', 'Metal', ['METL', 'METAL', 'MTL'], w('metal', 'metallic', 'clang(s|ing)?', 'steel', 'iron', 'tin', 'alumin(um|ium)', 'copper', 'brass', 'sheet ?metal', 'pipes?', 'anvils?', 'girders?', 'foil', 'canisters?')],
   ['destruction', 'Destruction', ['DEST', 'DSTRC'], w('destruction', 'debris', 'collaps(e|es|ing)', 'demolition', 'demolish(ing)?', 'crumbl(e|es|ing)', 'smash(es|ing)?', 'crash(es|ing)?', 'wreck(age|ing)?', 'break(s|ing)?', 'broken')],
-  ['objects', 'Objects', ['OBJ', 'OBJT', 'OBJCT'], w('objects?', 'bags?', 'books?', 'coins?', 'containers?', 'box(es)?', 'furniture', 'chairs?', 'tables?', 'sofas?', 'couch(es)?', 'beds?', 'keys?', 'keychains?', 'zippers?', 'umbrellas?', 'luggage', 'suitcases?', 'wallets?', 'purses?', 'jewel(le)?ry', 'necklaces?', 'bracelets?', 'rings?', 'pens?', 'pencils?', 'markers?', 'writing', 'scissors', 'staplers?', 'tape', 'packaging', 'household', 'hangers?', 'brooms?', 'mops?', 'buckets?', 'lamps?', 'candles?', 'mirrors?', 'combs?', 'brushes?', 'toothbrush(es)?', 'razors?', 'shopping ?carts?', 'trolleys?', 'wheelchairs?', 'strollers?', 'backpacks?', 'handbags?', 'pillows?', 'cushions?', 'shoes?', 'glasses ?case', 'remote ?control')],
+  ['objects', 'Objects', ['OBJ', 'OBJT', 'OBJCT'], w('objects?', 'bags?', 'books?', 'coins?', 'containers?', 'box(es)?', 'furniture', 'chairs?', 'tables?', 'sofas?', 'couch(es)?', 'beds?', 'keys?', 'keychains?', 'zippers?', 'umbrellas?', 'luggage', 'suitcases?', 'wallets?', 'purses?', 'jewel(le)?ry', 'necklaces?', 'bracelets?', 'rings?', 'pens?', 'pencils?', 'markers?', 'writing', 'scissors', 'staplers?', 'tape', 'packaging', 'household', 'hangers?', 'brooms?', 'mops?', 'buckets?', 'lamps?', 'candles?', 'mirrors?', 'combs?', 'brushes?', 'toothbrush(es)?', 'razors?', 'shopping ?carts?', 'trolleys?', 'wheelchairs?', 'strollers?', 'backpacks?', 'handbags?', 'pillows?', 'cushions?', 'shoes?', 'glasses ?case', 'remote ?control', 'shelf', 'shelves', 'packages?')],
   ['movement', 'Movement', ['MOVE', 'MOVM'], w('movements?', 'moves?', 'moving', 'rustl(e|es|ing)', 'handling', 'foley', 'activity', 'fidget(s|ing)?', 'presence', 'body ?moves?', 'crawl(s|ing)?', 'climb(s|ing)?')],
   ['air', 'Air', ['AIR'], w('air', 'blow(s|ing)?', 'bursts?', 'hiss(es|ing)?', 'suction', 'pressure ?release', 'compressed ?air', 'airlocks?', 'puffs?', 'inflat(e|es|ing|ion)', 'deflat(e|es|ing|ion)', 'vents?', 'venting')],
   // Generic hits with nothing else to go on are treated as designed impacts.
-  ['designed', null, [], w('impacts?', 'hits?', 'booms?', 'thuds?', 'thumps?', 'bangs?', 'slams?', 'drones?', 'rumbles?', 'sweeps?', 'glitch(es|y)?', 'stutter', 'tonal')],
+  ['designed', null, [], w('impacts?', 'hits?', 'booms?', 'thuds?', 'thumps?', 'bangs?', 'slams?', 'drones?', 'rumbles?', 'sweeps?', 'glitch(es|y)?', 'stutter', 'tonal', 'rumbling')],
+  ['bells', null, [], w('dings?')], // only when nothing else fits: a "Glass Ding" is glass
 ];
 
 export const TYPE_LABELS = { unsorted: 'Unsorted' };
@@ -131,6 +132,25 @@ const RE_NOT_VOICE = w('engines?', 'motors?', 'machines?', 'tires?', 'tyres?', '
 const RE_ES_TRACK = /^ES_.+ - (.+?)( \(\d+\))?(?: \d{4,6} \d+)?\.[^.]+$/;
 export const isEpidemicFile = file => /^ES_/.test(file);
 
+// Pack and brand names, and set phrases, whose words mean something else: [pattern, what to read instead].
+const PHRASES = [
+  [/\bfilm ?cow\b|\bsound design tools\b|\bapple magic\b|\basteroid belt\b|\bstep ?stools?\b/g, ' '],
+  [/\barctic cat\b/g, 'vehicle'],
+  [/\b(revolver|pistol|gun|rifle) hammer\b/g, '$1'],
+  [/\bmetal (vocals?)\b/g, '$1'],
+];
+// A drone is an aircraft only when something says so; otherwise it's a long designed tone.
+const RE_DRONE = w('drones?');
+const RE_FLYING = w('quad ?copters?', 'uav', 'dji', 'mavic', 'phantom', 'fly(ing)?', 'fly ?bys?', 'flight', 'flies', 'propellers?', 'hover(s|ing)?', 'take ?offs?', 'landing', 'aerial', 'aircraft', 'rotors?', 'pass ?bys?', 'hvac');
+// "Reverse" on a car recording is the gear; "trailer" alone is often a voice line or a mix for one.
+const RE_DRIVING = w('drive', 'driving', 'away', 'stop', 'gears?', 'cars?', 'trucks?', 'engine', 'onbrd', 'onboard', 'parking');
+const RE_TRAILER_SFX = w('hits?', 'impacts?', 'drones?', 'alarms?', 'rises?', 'booms?', 'samples?', 'instruments?', 'sfx', 'fx', 'percussion', 'whoosh(es)?', 'pulses?', 'sub');
+// "Pad_Lost_Key D", "Braaam_Key C#_Low": a musical key, not a door key.
+const RE_IN_KEY = /_key [a-g](#|b)?(m|maj|min)?(?=[_ .]|$)/i;
+// Recordings of a place, with a bit of everything in them.
+const RE_PLACE = /^(?:(?:int|ext)\s+)+(?:day|night|sunset|sunrise|dawn|dusk|morning|evening)\b/i;
+const PLACE_KEEPS = new Set(['roomtone', 'background', 'crowds', 'water', 'rain', 'weather', 'wind']);
+
 export function metaCategory(rel, desc) {
   const file = rel.slice(rel.lastIndexOf('/') + 1);
   const es = RE_ES_TRACK.exec(file);
@@ -143,10 +163,21 @@ export function metaCategory(rel, desc) {
   }
   // The file name says the most, then the description, then the folder names, closest folder
   // first (a "Doors" folder inside a "Voiceover" folder holds doors).
-  const folders = rel.split('/').slice(0, -1).reverse();
-  for (const text of [file.replace(/\.[^.]+$/, ''), desc || '', ...folders]) {
+  const folders = rel.split('/').slice(0, -1).reverse(), name = file.replace(/\.[^.]+$/, '');
+  if (RE_IN_KEY.test(name)) return /bra+ms?/i.test(name) ? 'designed' : 'musical';
+  if (folders.some(f => /\bmusic pack\b|\bdrum loops\b|\bjingles$/i.test(f))) return 'musical';
+  if (folders.some(f => /^impulse responses?$/i.test(f))) return 'designed'; // reverb captures: "Bright Plate" isn't food
+  const place = RE_PLACE.test(name) || /^\s*amb\b/i.test(desc || '');
+  for (const text of [name, desc || '']) {
     const id = matchRules(text);
-    if (id) return id;
+    if (id) return place && !PLACE_KEEPS.has(id) ? 'background' : id;
+  }
+  if (place) return 'background';
+  let sfx = false; // inside a folder of sound effects, a "Voiceover" folder further out says nothing
+  for (const f of folders) {
+    const id = matchRules(f);
+    if (id && !(sfx && id === 'voice')) return id;
+    if (/\b(sfx|sound ?fx|sound effects?|sound library)\b|^dark fantasy studio/i.test(f)) sfx = true;
   }
   return null;
 }
@@ -154,9 +185,14 @@ export function metaCategory(rel, desc) {
 function matchRules(text) {
   if (!text) return null;
   // Split camelCase ("WoodDoorCreak") and separators into words.
-  const t = text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[_\-.\/,()\[\]]+/g, ' ');
+  let t = text.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[_\-.\/,()\[\]]+/g, ' ');
+  for (const [re, to] of PHRASES) t = t.replace(re, to);
+  if (/\breverse\b/.test(t) && RE_DRIVING.test(t)) return /\bboats?\b/.test(t) ? 'boats' : 'vehicles';
+  if (/\btrailer\b/.test(t) && !RE_TRAILER_SFX.test(t)) t = t.replace(/\btrailer\b/g, ' ');
+  const tone = RE_DRONE.test(t) && !RE_FLYING.test(t);
   for (const [id, re] of RULES) {
     if (id === 'footsteps' && RE_RUN.test(t) && !RE_NOT_BODY.test(t)) return id;
+    if (tone && id === 'designed') return id; // before the materials: "Ice and Wind Drone"
     if (!re.test(t)) continue;
     if ((id === 'voice' || id === 'human') && RE_NOT_VOICE.test(t)) continue;
     return id;

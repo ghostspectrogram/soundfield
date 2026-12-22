@@ -67,6 +67,20 @@ async function unitTests(lib) {
   const z = await zipListing(path.join(lib, 'Packs', 'Small Pack.zip'));
   check('Zip listing', z && z.files.length === 1 && z.total > 0 && z.zipSize > 0, z ? `${z.files.length} file, ${z.total} bytes` : 'unreadable');
 
+  // Names whose words mean something else (pack names, keys, car gears), and that plain ones still work.
+  const { metaCategory } = await import('../shared/categorize.mjs');
+  const names = [
+    ['V/SFX Packs/Filmcow/FilmCow Recorded SFX/cleaver 2.wav', 'weapons'], ['V/Pets/cow moo.wav', 'animals'],
+    ['V/SFX Packs/Dark Fantasy Studio-X/thing 1.mp3', null], ['Voiceover/Cuil/thing 1.wav', 'voice'],
+    ['a/Pad_Lost_Key D.wav', 'musical'], ['a/Braaam_Key C#_Beast.wav', 'designed'], ['a/House key in lock.wav', 'mechanical'],
+    ['a/Dungeon Drone 3.wav', 'designed'], ['a/Drone fly by DJI.wav', 'aircraft'],
+    ['a/Datsun 240Z Ext Up Reverse Stop Away.wav', 'vehicles'], ['a/Reverse Swell.wav', 'designed'],
+    ['a/EXT Day Beach Frisbee Walking On Sand.wav', 'background'], ['a/INT HOUSE DOOR Front.wav', 'doors'],
+    ['a/Revolver Hammer Pull.wav', 'guns'], ['a/Hammer on Wood.wav', 'tools'], ['a/Footsteps gravel.wav', 'footsteps'],
+  ];
+  const off = names.filter(([n, c]) => metaCategory(n, '') !== c).map(([n]) => `${n} → ${metaCategory(n, '')}`);
+  check('Names are sorted into the right category', !off.length, off.join('; ') || `${names.length} names`);
+
   // Saved waveforms: small, close to the original, and the folder stays under its limit.
   const wavecache = require('../lib/wavecache');
   const { PeakBuilder } = await import('../shared/pcm.mjs');

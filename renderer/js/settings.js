@@ -78,7 +78,7 @@ export function createSettings(ctx) {
       label: 'Folder for dragged selections', desc: 'When you drag part of a waveform into your DAW, it’s saved here as a new WAV.' },
     { section: 'files', key: 'regionKeepDays', type: 'select', def: 0, number: true, extra: 'regions', label: 'Keep dragged selections for', desc: 'Older selection files go to the Recycle Bin, in case a DAW session still uses one. Only files Soundfield made are touched.',
       options: [[0, 'Always (never clean up)'], [7, '7 days'], [30, '30 days'], [90, '90 days']] },
-    { section: 'files', key: 'previewCacheMB', type: 'number', def: 300, min: 50, max: 10000, step: 50, unit: 'MB', label: 'Preview cache size', desc: 'Online previews are kept for quick replays; the oldest are removed past this size.', extra: 'cache' },
+    { section: 'files', key: 'previewCacheMB', type: 'number', def: 100, min: 50, max: 10000, step: 50, unit: 'MB', label: 'Preview cache size', desc: 'Online previews are kept for quick replays; the oldest are removed past this size.', extra: 'cache' },
     // ---------------------------------------------------------------- libraries
     { section: 'libraries', key: 'watchFolders', type: 'toggle', def: true, label: 'Watch folders for changes', desc: 'Sounds you add, rename or delete in your library folders show up within a few seconds. Off: they’re picked up when Soundfield starts.' },
     { section: 'libraries', key: 'backgroundSorting', type: 'toggle', def: true, label: 'Sort sounds by listening', desc: 'Sounds whose names don’t say what they are get listened to in the background to pick a category. Turn off to keep the disk quiet.' },
